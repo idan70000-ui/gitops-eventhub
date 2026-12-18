@@ -4,6 +4,8 @@ metadata:
   name: backend
   labels:
     app: backend
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: eventhub
 spec:
   replicas: 2
   selector:
@@ -19,6 +21,9 @@ spec:
           image: idannadler/eventhub-backend:latest
           ports:
             - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: eventhub-config
           env:
             - name: MONGO_URI
               valueFrom:
@@ -49,6 +54,9 @@ apiVersion: v1
 kind: Service
 metadata:
   name: backend
+  labels:
+    app: backend
+    app.kubernetes.io/part-of: eventhub
 spec:
   selector:
     app: backend

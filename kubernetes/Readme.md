@@ -1,0 +1,56 @@
+# שלב 4 — Kubernetes (feature/kubernetes)
+
+## מה עשינו
+
+כתבנו את כל manifest הקבצים להרצת האפליקציה על Kubernetes (Minikube / k3s).
+כל שירות קיבל Deployment ו-Service, הגדרנו resource limits, health probes, ConfigMap ו-Secret.
+
+---
+
+## קבצים שנוצרו
+
+### backend.yml
+- **Deployment** עם 2 replicas של image ה-backend
+- **Liveness probe** על `/health` — k8s מאתחל את ה-pod אם השרת לא מגיב
+- **Readiness probe** על `/health` — k8s לא שולח traffic עד שהשרת מוכן
+- **Resource limits**: CPU 100m–500m, Memory 128Mi–256Mi
+- **Service** מסוג ClusterIP — גישה פנימית בלבד בתוך ה-cluster
+
+### frontend.yml
+- **Deployment** עם 2 replicas של image ה-frontend
+- **Liveness + Readiness probes** על `/`
+- **Service** מסוג **NodePort 30081** — גישה מבחוץ דרך `<IP>:30081`
+
+### mongo.yml
+- **PersistentVolumeClaim** של 1Gi — הנתונים נשמרים גם אם ה-pod נפל
+- **Deployment** עם replica אחת של `mongo:7`
+- **Service** מסוג ClusterIP — רק ה-backend מתחבר ל-MongoDB
+
+### configmap.yml
+- משתני סביבה לbackend: `PORT=3000`, `NODE_ENV=production`
+
+### secret.yml
+- `MONGO_URI` — כתובת ה-MongoDB בתוך ה-cluster
+
+---
+
+## הרצה
+
+```bash
+kubectl apply -f kubernetes/
+kubectl get pods        # לראות שהכל רץ
+kubectl get services    # לראות ports
+```
+
+---
+
+## למה הגדרות אלה?
+
+| הגדרה | סיבה |
+|-------|------|
+| 2 replicas | זמינות גבוהה — אם pod אחד נפל השני ממשיך |
+| Resource limits | מונע מ-pod אחד לצרוך את כל משאבי ה-node |
+| Liveness probe | k8s מאתחל pod תקוע אוטומטית |
+| Readiness probe | traffic מגיע רק כשהשרת מוכן |
+| PVC למongo | הנתונים שורדים restart של ה-pod |
+| Secret | לא שומרים פרטים רגישים כטקסט רגיל |
