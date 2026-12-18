@@ -2,6 +2,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: mongo-pvc
+  namespace: default
   labels:
     app.kubernetes.io/part-of: eventhub
 spec:
@@ -15,9 +16,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: mongo
+  namespace: default
   labels:
     app: mongo
-    app.kubernetes.io/name: mongo
     app.kubernetes.io/part-of: eventhub
 spec:
   replicas: 1
@@ -47,8 +48,13 @@ spec:
           livenessProbe:
             exec:
               command: ["mongosh", "--eval", "db.adminCommand('ping')"]
-            initialDelaySeconds: 20
+            initialDelaySeconds: 30
             periodSeconds: 30
+          readinessProbe:
+            exec:
+              command: ["mongosh", "--eval", "db.adminCommand('ping')"]
+            initialDelaySeconds: 10
+            periodSeconds: 15
       volumes:
         - name: mongo-storage
           persistentVolumeClaim:
@@ -58,6 +64,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: mongo
+  namespace: default
   labels:
     app: mongo
     app.kubernetes.io/part-of: eventhub
