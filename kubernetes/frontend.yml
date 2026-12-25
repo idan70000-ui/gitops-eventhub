@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: idannadler/eventhub-frontend:latest
+          image: 099968996683.dkr.ecr.eu-north-1.amazonaws.com/eventhub-frontend:079a88f76c226f95a755fd61d71eb610104d991e
           ports:
             - containerPort: 8080
           resources:
