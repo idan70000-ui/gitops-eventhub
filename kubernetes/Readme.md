@@ -2,22 +2,24 @@
 
 ## מה עשינו
 
-כתבנו את כל manifest הקבצים להרצת האפליקציה על Kubernetes (Minikube / k3s).
+כתבנו את כל manifest הקבצים להרצת האפליקציה על Kubernetes (k3s על שרת EC2).
 כל שירות קיבל Deployment ו-Service, הגדרנו resource limits, health probes, ConfigMap ו-Secret.
+
+> ה-manifests יושבים בריפו GitOps הזה, וה-images שלהם מ-ECR. ראו `../README.md`.
 
 ---
 
 ## קבצים שנוצרו
 
 ### backend.yml
-- **Deployment** עם 2 replicas של image ה-backend
+- **Deployment** עם 2 replicas של image ה-backend מ-ECR (`eventhub-backend:<commit SHA>`). התג מתעדכן אוטומטית ע"י ה-CI
 - **Liveness probe** על `/health` — k8s מאתחל את ה-pod אם השרת לא מגיב
 - **Readiness probe** על `/health` — k8s לא שולח traffic עד שהשרת מוכן
 - **Resource limits**: CPU 100m–500m, Memory 128Mi–256Mi
 - **Service** מסוג ClusterIP — גישה פנימית בלבד בתוך ה-cluster
 
 ### frontend.yml
-- **Deployment** עם 2 replicas של image ה-frontend
+- **Deployment** עם 2 replicas של image ה-frontend מ-ECR (`eventhub-frontend:<commit SHA>`). התג מתעדכן אוטומטית ע"י ה-CI
 - **Liveness + Readiness probes** על `/`
 - **Service** מסוג **NodePort 30081** — גישה מבחוץ דרך `<IP>:30081`
 
@@ -30,7 +32,7 @@
 - משתני סביבה לbackend: `PORT=3000`, `NODE_ENV=production`
 
 ### secret.yml
-- `MONGO_URI` — כתובת ה-MongoDB בתוך ה-cluster
+- `mongo-uri` — כתובת ה-MongoDB בתוך ה-cluster (`mongodb://mongo:27017/eventhub`). אין בה סיסמה, כי ל-MongoDB אין אימות והוא נגיש רק מתוך ה-cluster
 
 ---
 
