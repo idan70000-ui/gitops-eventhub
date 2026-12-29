@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: 099968996683.dkr.ecr.eu-north-1.amazonaws.com/eventhub-backend:08f4081b4848c1a3c0c9595cd0a758d344e4808e
+          image: 099968996683.dkr.ecr.eu-north-1.amazonaws.com/eventhub-backend:579b6c6f5926a3ef29c653e6e383f7c7384349e4
           ports:
             - containerPort: 3000
           envFrom:
