@@ -26,6 +26,7 @@
 ### mongo.yml
 - **PersistentVolumeClaim** של 1Gi — הנתונים נשמרים גם אם ה-pod נפל
 - **Deployment** עם replica אחת של `mongo:7`
+- **Liveness + Readiness probes** מסוג `tcpSocket` על פורט 27017. בדיקה עם `mongosh` נכשלה ב-timeout של שנייה (הכלי כבד ואיטי תחת מגבלת ה-CPU), וגרמה ל-k8s להרוג את MongoDB שוב ושוב
 - **Service** מסוג ClusterIP — רק ה-backend מתחבר ל-MongoDB
 
 ### configmap.yml
