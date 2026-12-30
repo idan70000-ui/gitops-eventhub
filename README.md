@@ -10,6 +10,7 @@ gitops-eventhub/
 │   ├── backend.yml      # Deployment (2 replicas) + Service
 │   ├── frontend.yml     # Deployment (2 replicas) + NodePort 30081
 │   ├── mongo.yml        # PVC + Deployment + Service
+│   ├── ingress.yml      # Ingress (Traefik) לפורט 80
 │   ├── configmap.yml    # משתני סביבה
 │   └── secret.yml       # MONGO_URI
 └── argocd/

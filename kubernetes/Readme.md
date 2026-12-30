@@ -20,8 +20,12 @@
 
 ### frontend.yml
 - **Deployment** עם 2 replicas של image ה-frontend מ-ECR (`eventhub-frontend:<commit SHA>`). התג מתעדכן אוטומטית ע"י ה-CI
-- **Liveness + Readiness probes** על `/`
+- **Liveness + Readiness probes** על `/health` (endpoint של nginx עצמו, בלי תלות ב-backend)
 - **Service** מסוג **NodePort 30081** — גישה מבחוץ דרך `<IP>:30081`
+- nginx מעביר בקשות `/events` ל-`backend:3000`, ולכן הדף פונה ל-API בנתיב יחסי
+
+### ingress.yml
+- **Ingress** (Traefik, שמגיע עם k3s) שמעביר את כל התעבורה בפורט 80 לשירות `frontend`: `http://<IP>/`
 
 ### mongo.yml
 - **PersistentVolumeClaim** של 1Gi — הנתונים נשמרים גם אם ה-pod נפל
