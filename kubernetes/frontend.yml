@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: 099968996683.dkr.ecr.eu-north-1.amazonaws.com/eventhub-frontend:d7c831bab83d3a93bb810bbd4e0ac4ce43984b73
+          image: 099968996683.dkr.ecr.eu-north-1.amazonaws.com/eventhub-frontend:70f30c096f19af7b783722c80fbeb92e6e070e16
           ports:
             - containerPort: 8080
           resources:
