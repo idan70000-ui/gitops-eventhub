@@ -22,6 +22,8 @@ metadata:
     app.kubernetes.io/part-of: eventhub
 spec:
   replicas: 1
+  strategy:
+    type: Recreate   # one pod owns the volume: stop the old pod before starting the new one
   selector:
     matchLabels:
       app: mongo
