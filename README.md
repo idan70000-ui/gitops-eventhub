@@ -11,6 +11,7 @@ gitops-eventhub/
 │   ├── frontend.yml     # Deployment (2 replicas) + NodePort 30081
 │   ├── mongo.yml        # PVC + Deployment + Service
 │   ├── ingress.yml      # Ingress (Traefik) לפורט 80
+│   ├── cronjob.yml      # CronJob: גיבוי MongoDB ל-S3 כל יום
 │   ├── configmap.yml    # משתני סביבה
 │   └── secret.yml       # MONGO_URI
 └── argocd/
@@ -19,12 +20,12 @@ gitops-eventhub/
 
 ## איך הריפו מתעדכן
 
-ה-images של backend ו-frontend יושבים ב-ECR (`eventhub-backend`, `eventhub-frontend`) עם תג **commit SHA**, בלי `latest`.
+ה-images של backend, frontend והגיבוי יושבים ב-ECR (`eventhub-backend`, `eventhub-frontend`, `eventhub-backup`) עם תג **commit SHA**, בלי `latest`.
 
 העדכון נעשה **אוטומטית** על ידי ה-pipeline של `app-eventhub`:
 
 1. מיזוג ל-`main` ב-`app-eventhub` ← בדיקות ← build ← דחיפה ל-ECR
-2. השלב האחרון ב-pipeline מחליף את תג ה-image בשורות `image:` ב-`kubernetes/backend.yml` וב-`kubernetes/frontend.yml`
+2. השלב האחרון ב-pipeline מחליף את תג ה-image בשורות `image:` ב-`kubernetes/backend.yml`, ב-`kubernetes/frontend.yml` וב-`kubernetes/cronjob.yml`
 3. הוא פותח PR בריפו הזה (ענף `update-image-<sha7>`, הודעה `ci: update eventhub images to <sha7>`) וממזג אותו
 
 אין צורך לערוך את התג ידנית. עריכה ידנית תידרס ב-build הבא.
