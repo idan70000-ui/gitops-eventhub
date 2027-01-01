@@ -34,8 +34,16 @@
 - **`strategy: Recreate`** — ל-MongoDB יש replica אחת וכרך אחסון אחד, ו-mongod נועל את תיקיית הנתונים. בהחלפה רגילה (RollingUpdate) ה-pod החדש לא יכול לעלות כל עוד הישן עדיין רץ, ולכן קודם מורידים את הישן ורק אז מעלים את החדש
 - **Service** מסוג ClusterIP — רק ה-backend מתחבר ל-MongoDB
 
+### cronjob.yml
+- **CronJob `mongo-backup`** — מריץ את ה-image `eventhub-backup` (הסקריפט `backup/backup.js` מריפו האפליקציה) כל יום ב-02:00 (UTC)
+- `MONGO_URI` נלקח מה-Secret, ו-`S3_BUCKET` ו-`AWS_REGION` מה-ConfigMap. אין מפתחות AWS: ה-pod ניגש ל-S3 דרך ה-IAM Role של שרת ה-k3s
+- `concurrencyPolicy: Forbid` — לא מתחיל גיבוי חדש כל עוד הקודם רץ. נשמרות 3 הרצות מוצלחות ו-3 שנכשלו, לצורך בדיקה
+- תג ה-image מתעדכן אוטומטית על ידי ה-pipeline, כמו ב-backend וב-frontend
+- הרצה ידנית לבדיקה: `kubectl create job --from=cronjob/mongo-backup backup-test`
+
 ### configmap.yml
 - משתני סביבה לbackend: `PORT=3000`, `NODE_ENV=production`
+- לגיבוי: `S3_BUCKET` (`eventhub-backups-idannadler`) ו-`AWS_REGION`
 
 ### secret.yml
 - `mongo-uri` — כתובת ה-MongoDB בתוך ה-cluster (`mongodb://mongo:27017/eventhub`). אין בה סיסמה, כי ל-MongoDB אין אימות והוא נגיש רק מתוך ה-cluster

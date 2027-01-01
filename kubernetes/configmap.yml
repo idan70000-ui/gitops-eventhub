@@ -8,3 +8,6 @@ metadata:
 data:
   PORT: "3000"
   NODE_ENV: "production"
+  # used by the backup CronJob
+  S3_BUCKET: "eventhub-backups-idannadler"
+  AWS_REGION: "eu-north-1"

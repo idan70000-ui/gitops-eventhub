@@ -1,0 +1,49 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: mongo-backup
+  namespace: default
+  labels:
+    app.kubernetes.io/part-of: eventhub
+spec:
+  # every day at 02:00 (UTC, the node's time zone)
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: mongo-backup
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              # tag is updated automatically by the CI pipeline
+              image: 099968996683.dkr.ecr.eu-north-1.amazonaws.com/eventhub-backup:70f30c096f19af7b783722c80fbeb92e6e070e16
+              env:
+                - name: MONGO_URI
+                  valueFrom:
+                    secretKeyRef:
+                      name: eventhub-secret
+                      key: mongo-uri
+                - name: S3_BUCKET
+                  valueFrom:
+                    configMapKeyRef:
+                      name: eventhub-config
+                      key: S3_BUCKET
+                - name: AWS_REGION
+                  valueFrom:
+                    configMapKeyRef:
+                      name: eventhub-config
+                      key: AWS_REGION
+              resources:
+                requests:
+                  cpu: "100m"
+                  memory: "128Mi"
+                limits:
+                  cpu: "500m"
+                  memory: "256Mi"
