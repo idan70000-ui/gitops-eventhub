@@ -23,7 +23,7 @@ spec:
           containers:
             - name: backup
               # tag is updated automatically by the CI pipeline
-              image: 099968996683.dkr.ecr.eu-north-1.amazonaws.com/eventhub-backup:70f30c096f19af7b783722c80fbeb92e6e070e16
+              image: 099968996683.dkr.ecr.eu-north-1.amazonaws.com/eventhub-backup:1646afd5fafcf93c218495d52fe884144b512cb2
               env:
                 - name: MONGO_URI
                   valueFrom:
