@@ -1,0 +1,9 @@
+# Never commit secrets that come from ArgoCD (initial admin password, tokens, keys)
+*-secret.yaml
+*-secret.yml
+*.pem
+*.key
+*.token
+.env
+.env.*
+password*
